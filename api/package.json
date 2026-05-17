@@ -1,0 +1,25 @@
+{
+  "name": "api",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev src/index.ts",
+    "deploy": "wrangler deploy",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "wrangler d1 execute parts-mall-db --file=drizzle/migrations/*.sql --local",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "hono": "^4.0.0",
+    "drizzle-orm": "^0.33.0",
+    "@libsql/client": "^0.6.0",
+    "bcryptjs": "^2.4.3",
+    "jose": "^5.2.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250303.0",
+    "wrangler": "^3.78.0",
+    "drizzle-kit": "^0.24.0",
+    "vitest": "^2.0.0",
+    "typescript": "^5.5.0"
+  }
+}
