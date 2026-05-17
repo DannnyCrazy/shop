@@ -14,4 +14,9 @@ app.route('/api/products', products);
 app.route('/api/cart', cart);
 app.route('/api/orders', orders);
 
+app.onError((err, c) => {
+  console.error(err);
+  return c.json({ error: 'INTERNAL_ERROR', message: '服务器内部错误' }, 500);
+});
+
 export default app;
