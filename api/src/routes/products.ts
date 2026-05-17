@@ -54,7 +54,7 @@ router.post('/', authMiddleware, adminMiddleware, async (c) => {
   const db = createDb(c.env.DB);
   const body = await c.req.json();
   const now = new Date().toISOString();
-  const result = await db.insert(products).values({
+  const [product] = await db.insert(products).values({
     name: body.name,
     slug: body.slug,
     description: body.description || null,
@@ -65,8 +65,7 @@ router.post('/', authMiddleware, adminMiddleware, async (c) => {
     stock: body.stock || 0,
     created_at: now,
     updated_at: now,
-  }).run();
-  const product = await db.select().from(products).where(eq(products.id, Number(result.lastInsertRowid))).get();
+  }).returning();
   return c.json(product, 201);
 });
 

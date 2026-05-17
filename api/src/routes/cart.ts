@@ -49,8 +49,7 @@ router.post('/items', async (c) => {
     return c.json(updated);
   }
 
-  const result = await db.insert(cartItems).values({ user_id: user.id, product_id, quantity: quantity || 1 }).run();
-  const item = await db.select().from(cartItems).where(eq(cartItems.id, Number(result.lastInsertRowid))).get();
+  const [item] = await db.insert(cartItems).values({ user_id: user.id, product_id, quantity: quantity || 1 }).returning();
   return c.json(item, 201);
 });
 

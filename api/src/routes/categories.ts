@@ -19,8 +19,7 @@ router.post('/', authMiddleware, adminMiddleware, async (c) => {
     return c.json({ error: 'VALIDATION_ERROR', message: '请填写名称和标识' }, 400);
   }
   const now = new Date().toISOString();
-  const result = await db.insert(categories).values({ name, slug, description: description || null, created_at: now }).run();
-  const category = await db.select().from(categories).where(eq(categories.id, Number(result.lastInsertRowid))).get();
+  const [category] = await db.insert(categories).values({ name, slug, description: description || null, created_at: now }).returning();
   return c.json(category, 201);
 });
 

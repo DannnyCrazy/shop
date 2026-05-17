@@ -36,8 +36,7 @@ auth.post('/register', async (c) => {
 
   const password_hash = await hash(password, 10);
   const now = new Date().toISOString();
-  const result = await db.insert(users).values({ email, password_hash, name, role: 'customer', created_at: now }).run();
-  const user = await db.select().from(users).where(eq(users.id, Number(result.lastInsertRowid))).get();
+  const [user] = await db.insert(users).values({ email, password_hash, name, role: 'customer', created_at: now }).returning();
 
   const tokenPayload = { id: user!.id, email: user!.email, role: user!.role };
   await setAuthCookie(c, tokenPayload);

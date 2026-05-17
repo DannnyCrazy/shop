@@ -29,14 +29,14 @@ router.post('/', authMiddleware, async (c) => {
   const totalAmount = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const now = new Date().toISOString();
 
-  const orderResult = await db.insert(orders).values({
+  const [orderResult] = await db.insert(orders).values({
     user_id: user.id,
     status: 'pending',
     total_amount: totalAmount,
     created_at: now,
     updated_at: now,
-  }).run();
-  const orderId = Number(orderResult.lastInsertRowid);
+  }).returning();
+  const orderId = orderResult.id;
 
   for (const item of items) {
     await db.insert(orderItems).values({
