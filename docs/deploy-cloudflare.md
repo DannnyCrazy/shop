@@ -24,6 +24,7 @@ npx wrangler d1 create parts-mall-db
 ```
 
 **wrangler.toml：**
+
 ```toml
 name = "parts-mall-api"
 compatibility_date = "2025-01-01"
@@ -45,7 +46,7 @@ npx wrangler d1 execute parts-mall-db --remote --file=drizzle/0000_loose_toad.sq
 # 创建管理员用户
 npx wrangler d1 execute parts-mall-db --remote --command "
 INSERT INTO users (email, password_hash, role, name, created_at)
-VALUES ('admin@example.com', '\$2a\$10\$8kIxhDvrH9HkwwAcjshMWOAGKvN4I2.FIpuL28vERRjCeXGdMHbq.', 'admin', '管理员', datetime('now'))
+VALUES ('admin@qq.com', '\$2a\$10\$8kIxhDvrH9HkwwAcjshMWOAGKvN4I2.FIpuL28vERRjCeXGdMHbq.', 'admin', '管理员', datetime('now'))
 "
 ```
 
@@ -69,6 +70,7 @@ npx wrangler deploy
 ```
 
 记下 Workers URL，例如 `https://parts-mall-api.example.workers.dev`。
+https://parts-mall-api.dc522072483.workers.dev
 
 ## 四、部署商城前端（Cloudflare Pages）
 

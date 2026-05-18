@@ -1,7 +1,8 @@
 name = "parts-mall-api"
+main = "src/index.ts"
 compatibility_date = "2025-01-01"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "parts-mall-db"
-database_id = "local-dev"
+database_id = "cba88417-802b-41f3-8c4e-45ff950dda5c"
