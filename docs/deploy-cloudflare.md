@@ -19,20 +19,29 @@ npx wrangler d1 create parts-mall-db
 # 输出类似：
 # ✅ Created database 'parts-mall-db' with id <database-uuid>
 
-# 2. 将返回的 database_id 写入 wrangler.toml
-# 编辑 api/wrangler.toml，把 database_id 从 "local-dev" 改成实际的 UUID
+# 2. 基于模板生成 wrangler.toml
+copy wrangler.toml.example wrangler.toml
+
+# 3. 将返回的 database_id 写入 wrangler.toml
+# 编辑 api/wrangler.toml，把 database_id 替换成实际的 UUID
 ```
 
-**wrangler.toml：**
+**api/wrangler.toml.example：**
 
 ```toml
 name = "parts-mall-api"
+main = "src/index.ts"
 compatibility_date = "2025-01-01"
+
+[vars]
+CORS_ORIGINS = "https://parts-mall-store.pages.dev,https://parts-mall-admin.pages.dev"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "parts-mall-db"
-database_id = "<替换为实际 UUID>"
+database_id = "replace-with-your-d1-database-id"
+
+# JWT_SECRET 通过 wrangler secret put 单独写入
 ```
 
 ## 二、应用数据库迁移（远程）
@@ -57,9 +66,12 @@ VALUES ('admin@qq.com', '\$2a\$10\$8kIxhDvrH9HkwwAcjshMWOAGKvN4I2.FIpuL28vERRjCe
 ```bash
 cd api
 
-# 修改 JWT 密钥为生产密钥（重要！）
-# 编辑 api/src/routes/auth.ts 和 api/src/middleware/auth.ts
-# 将 JWT_SECRET 改为环境变量或生产随机值
+# 首次部署先从模板生成实际配置
+copy wrangler.toml.example wrangler.toml
+
+# 设置 Worker 生产环境变量（重要！）
+npx wrangler secret put JWT_SECRET
+# 如果不想把域名写在 wrangler.toml，也可以用 vars 覆盖 CORS_ORIGINS
 
 # 部署
 npx wrangler deploy
@@ -77,15 +89,20 @@ https://parts-mall-api.dc522072483.workers.dev
 ```bash
 cd store
 
-# 1. 修改 API 地址为生产地址
-# 编辑 store/src/lib/api.ts，将 BASE 从 '/api' 改为完整 URL：
-# const BASE = 'https://parts-mall-api.example.workers.dev/api'
+# 1. 在构建前注入 API 地址（Vite 变量是构建时读取）
+# Windows PowerShell:
+$env:VITE_API_BASE='https://parts-mall-api.example.workers.dev/api'
+
+# 或写入 store/.env.production：
+# VITE_API_BASE=https://parts-mall-api.example.workers.dev/api
 
 # 2. 构建
 pnpm build
 
 # 3. 部署到 Cloudflare Pages
 npx wrangler pages deploy dist --project-name=parts-mall-store
+
+https://parts-mall-store.pages.dev/
 
 # 或用 git 集成：
 # - Push 到 GitHub
@@ -98,8 +115,12 @@ npx wrangler pages deploy dist --project-name=parts-mall-store
 ```bash
 cd admin
 
-# 1. 同样修改 admin/src/lib/api.ts 的 BASE
-# const BASE = 'https://parts-mall-api.example.workers.dev/api'
+# 1. 同样在构建前注入 API 地址
+# Windows PowerShell:
+$env:VITE_API_BASE='https://parts-mall-api.example.workers.dev/api'
+
+# 或写入 admin/.env.production：
+# VITE_API_BASE=https://parts-mall-api.example.workers.dev/api
 
 # 2. 构建
 pnpm build
@@ -110,15 +131,20 @@ npx wrangler pages deploy dist --project-name=parts-mall-admin
 
 ## 六、Pages 环境变量（可选，推荐做法）
 
-更优雅的方式是用环境变量，不改代码：
+前端代码已经支持 `VITE_API_BASE`。但如果你是本地 `pnpm build` 后再执行 `wrangler pages deploy dist`，这个变量必须在本地构建前就存在；只在 Pages 项目里配置 secret，不会改已经生成的 `dist`。
 
 ```bash
-# store 和 admin 都设置
-npx wrangler pages project create parts-mall-store
-echo "VITE_API_BASE=https://parts-mall-api.example.workers.dev" | npx wrangler pages secret put VITE_API_BASE --project-name parts-mall-store
+# 本地 PowerShell 构建示例
+cd store
+$env:VITE_API_BASE='https://parts-mall-api.example.workers.dev/api'
+pnpm build
+
+cd ../admin
+$env:VITE_API_BASE='https://parts-mall-api.example.workers.dev/api'
+pnpm build
 ```
 
-然后 `api.ts` 改为 `const BASE = import.meta.env.VITE_API_BASE || '/api'`。
+如果你走 Cloudflare Pages 的 Git 集成构建，再把 `VITE_API_BASE` 配到 Pages 项目的构建环境变量里即可。
 
 ## 七、配置自定义域名（可选）
 
@@ -128,11 +154,13 @@ echo "VITE_API_BASE=https://parts-mall-api.example.workers.dev" | npx wrangler p
 
 ## 八、生产环境检查清单
 
+- [ ] 已从 `api/wrangler.toml.example` 复制生成 `api/wrangler.toml`
 - [ ] `JWT_SECRET` 改为强随机字符串，通过环境变量传入
+- [ ] `CORS_ORIGINS` 包含商城与后台的线上域名
 - [ ] D1 `database_id` 替换为远程 UUID
 - [ ] `admin@example.com` 改为真实管理员邮箱
 - [ ] 管理员密码改为强密码
-- [ ] `api.ts` 中的 BASE 指向生产 API 地址
+- [ ] 前端构建时注入 `VITE_API_BASE`
 - [ ] Cloudflare Pages 绑定自定义域名
 - [ ] （可选）启用 Cloudflare Access 保护管理后台
 

@@ -2,7 +2,14 @@ name = "parts-mall-api"
 main = "src/index.ts"
 compatibility_date = "2025-01-01"
 
+[vars]
+# 允许携带 cookie 调用 API 的前端域名，多个域名用逗号分隔
+CORS_ORIGINS = "https://parts-mall-store.pages.dev,https://parts-mall-admin.pages.dev"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "parts-mall-db"
 database_id = "cba88417-802b-41f3-8c4e-45ff950dda5c"
+
+# JWT_SECRET 不要写进文件，部署前用下面命令写入 Worker secret：
+# npx wrangler secret put JWT_SECRET
